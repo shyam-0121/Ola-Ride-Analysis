@@ -27,9 +27,9 @@ def run_query(title, query):
 run_query("Q1: OVERALL SUMMARY", """
     SELECT 
         COUNT(*)                        AS Total_Bookings,
-        SUM(Booking_Value)              AS Total_Revenue,
-        ROUND(AVG(Booking_Value), 2)    AS Avg_Booking_Value,
-        ROUND(AVG(Ride_Distance), 2)    AS Avg_Distance_KM
+        SUM(CASE WHEN Booking_Status = 'Success' THEN Booking_Value ELSE 0 END) AS Total_Revenue,
+        ROUND(AVG(CASE WHEN Booking_Status = 'Success' THEN Booking_Value END), 2) AS Avg_Booking_Value,
+        ROUND(AVG(CASE WHEN Booking_Status = 'Success' THEN Ride_Distance END), 2) AS Avg_Distance_KM
     FROM bookings
 """)
 
@@ -130,7 +130,7 @@ run_query("Q8: TOP 5 PEAK HOURS", """
     SELECT 
         Hour,
         COUNT(*)            AS Total_Bookings,
-        SUM(Booking_Value)  AS Total_Revenue
+        SUM(CASE WHEN Booking_Status = 'Success' THEN Booking_Value ELSE 0 END) AS Total_Revenue
     FROM bookings
     GROUP BY Hour
     ORDER BY Total_Bookings DESC
